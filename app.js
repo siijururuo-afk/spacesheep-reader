@@ -4,7 +4,7 @@
   const data=window.ARCHIVE, $=s=>document.querySelector(s);
   if(!data){$('#messages').textContent='记录文件加载失败，请确认 data.js 与本页面位于同一目录。';return;}
   const days=[...new Set(data.messages.map(m=>m.date))], names=['日','一','二','三','四','五','六'];
-  let mode='zh',size=14,query='',mediaOnly=false;
+  let mode='zh',size=14,query='',mediaOnly=false,selectedMonth='',selectedDay='';
   const readStore=(k,f)=>{try{return localStorage.getItem(k)||f}catch{return f}};
   const save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
   mode=readStore('spacesheep-mode','zh');if(!['zh','ko','both'].includes(mode))mode='zh';
@@ -35,17 +35,34 @@
     else{if(m.quote)bubble.append(quote(m.quoteZh));if(m.text)bubble.append(body(m.zh));if(m.text||m.quote)bubble.append(original(m));}
     media(m,bubble);return a;
   }
-  function matches(m){return(!mediaOnly||m.images.length||urls(m.text+' '+m.quote).length)&&(!query||[m.text,m.zh,m.quote,m.quoteZh,m.speaker,m.date].join('\n').toLocaleLowerCase().includes(query));}
+  function matches(m){return(!selectedMonth||m.date.startsWith(selectedMonth))&&(!selectedDay||m.date===selectedDay)&&(!mediaOnly||m.images.length||urls(m.text+' '+m.quote).length)&&(!query||[m.text,m.zh,m.quote,m.quoteZh,m.speaker,m.date].join('\n').toLocaleLowerCase().includes(query));}
   function render(){const root=$('#messages');const filtered=data.messages.filter(matches),frag=document.createDocumentFragment();let section,date;
     for(const m of filtered){if(date!==m.date){date=m.date;section=el('section','day-section');section.dataset.day=date;const head=el('div','day-heading');head.id=`day-${date}`;head.append(el('h2','',date.replaceAll('-','.')),el('span','date-description',`星期${names[new Date(date+'T12:00:00').getDay()]}`));section.append(head);frag.append(section)}section.append(message(m))}
     root.replaceChildren(frag);root.classList.toggle('bilingual',mode==='both');$('#empty').hidden=!!filtered.length;
-    $('#result').textContent=query||mediaOnly?`找到 ${filtered.length.toLocaleString()} 条消息 · 时间正序`:`全部 ${data.messages.length.toLocaleString()} 条消息 · 从旧到新`;
+    $('#result').textContent=query||mediaOnly||selectedMonth||selectedDay?`找到 ${filtered.length.toLocaleString()} 条消息 · 时间正序`:`全部 ${data.messages.length.toLocaleString()} 条消息 · 从旧到新`;
     document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
     updateActive();
   }
   function updateActive(){const sections=[...document.querySelectorAll('.day-section')];let day=sections[0]?.dataset.day;for(const s of sections){if(s.getBoundingClientRect().top<=180)day=s.dataset.day;else break}document.querySelectorAll('.day-link').forEach(a=>a.classList.toggle('active',a.dataset.day===day));}
   let month;for(const date of days){if(month!==date.slice(0,7)){month=date.slice(0,7);$('#dates').append(el('p','nav-month',`${Number(date.slice(5,7))} 月 / ${date.slice(0,4)}`))}const a=el('a','day-link');a.href=`#day-${date}`;a.dataset.day=date;a.append(el('span','',`${date.slice(5,7)}.${date.slice(8)}`),el('span','weekday',`周${names[new Date(date+'T12:00:00').getDay()]}`),el('span','count',data.messages.filter(m=>m.date===date).length));a.addEventListener('click',()=>{if(query||mediaOnly){query='';mediaOnly=false;$('#search').value='';$('#media-only').checked=false;render()}});$('#dates').append(a)}
   let debounce;$('#search').addEventListener('input',e=>{clearTimeout(debounce);debounce=setTimeout(()=>{query=e.target.value.trim().toLocaleLowerCase();render()},180)});
+  const months=[...new Set(days.map(day=>day.slice(0,7)))].reverse();
+  $('#month-select').append(new Option('全部月份',''),...months.map(month=>new Option(month.replace('-','年')+'月',month)));
+  function updateDayOptions(){
+    $('#day-select').replaceChildren(new Option('全部日期',''),...days.filter(day=>!selectedMonth||day.startsWith(selectedMonth)).reverse().map(day=>new Option(day+' · '+data.messages.filter(m=>m.date===day).length+'条',day)));
+    $('#day-select').value=selectedDay;
+    $('#month-select').value=selectedMonth;
+  }
+  function selectDate(day){
+    selectedDay=day;selectedMonth=day.slice(0,7);query='';mediaOnly=false;
+    $('#search').value='';$('#media-only').checked=false;updateDayOptions();render();
+  }
+  $('#month-select').onchange=e=>{selectedMonth=e.target.value;selectedDay='';updateDayOptions();render()};
+  $('#day-select').onchange=e=>{selectedDay=e.target.value;render()};
+  $('#latest-messages').onclick=()=>{selectDate(days.at(-1));requestAnimationFrame(()=>document.querySelector('.message:last-child')?.scrollIntoView({block:'end'}))};
+  $('#all-dates').onclick=()=>{selectedMonth='';selectedDay='';updateDayOptions();render()};
+  document.querySelectorAll('.day-link').forEach(link=>link.addEventListener('click',()=>selectDate(link.dataset.day)));
+  updateDayOptions();
   $('#media-only').addEventListener('change',e=>{mediaOnly=e.target.checked;render()});
   document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{const visible=[...document.querySelectorAll('.message')].find(x=>x.getBoundingClientRect().bottom>145),seq=visible?.id,offset=visible?.getBoundingClientRect().top;mode=b.dataset.mode;save('spacesheep-mode',mode);render();if(seq){const target=document.getElementById(seq);window.scrollBy({top:target.getBoundingClientRect().top-offset,behavior:'instant'})}}));
   const applySize=()=>{document.documentElement.style.setProperty('--body-size',`${size}px`);$('#smaller').disabled=size<=12;$('#larger').disabled=size>=20;save('spacesheep-size-v2',String(size))};$('#smaller').onclick=()=>{size=Math.max(12,size-1);applySize()};$('#larger').onclick=()=>{size=Math.min(20,size+1);applySize()};
