@@ -11,14 +11,17 @@
   const days = [...new Set(data.messages.map(m => m.date))];
   const names = ['日', '一', '二', '三', '四', '五', '六'];
   const roomLabel = id => (id === newRoom ? '新房间 · ' : '原房间 · ') + rooms[id].messages.at(-1).date;
-  for (const id of Object.keys(rooms)) $('#room-select').append(new Option(roomLabel(id), id));
-  $('#room-select').value = roomId;
-  $('#room-select').onchange = e => {
-    const url = new URL(location.href);
-    url.searchParams.set('room', e.target.value);
-    url.hash = '';
-    location.href = url;
-  };
+  for (const sel of [$('#room-select'), $('#room-select-mobile')]) {
+    if (!sel) continue;
+    for (const id of Object.keys(rooms)) sel.append(new Option(roomLabel(id), id));
+    sel.value = roomId;
+    sel.onchange = e => {
+      const url = new URL(location.href);
+      url.searchParams.set('room', e.target.value);
+      url.hash = '';
+      location.href = url;
+    };
+  }
   $('#room-meta').textContent = roomLabel(roomId) + ' · ' + data.messages.length.toLocaleString() + ' 条';
   $('#info-count').textContent = data.messages.length.toLocaleString() + ' 条消息 · ' + days.length + ' 个聊天日';
   $('#info-stats').textContent = days[0].replaceAll('-', '.') + ' — ' + days.at(-1).replaceAll('-', '.') + ' · 共 ' + data.messages.length.toLocaleString() + ' 条';
