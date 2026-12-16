@@ -7,9 +7,10 @@
   <meta name="description" content="슝的聊天记录，中韩对照，按时间顺序阅读。">
   <title>슝 · 聊天存档</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='18' fill='black'/%3E%3Ctext x='40' y='55' font-size='49' text-anchor='middle' fill='white'%3E슝%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261216">
   <script defer src="data.js?v=20261102"></script>
-  <script defer src="app.js?v=20261216"></script>
+  <script defer src="rooms.js?v=20261216"></script>
+  <script defer src="app.js?v=20261216-rooms"></script>
 </head>
 <body>
   <a class="skip" href="#reading">跳到聊天记录</a>
@@ -28,6 +29,7 @@
       <div class="stats"><span><strong>2,809</strong>条消息</span><span><strong>8</strong>个聊天日</span><span class="range">2026.05.14 — 2026.11.02</span></div>
     </section>
     <section class="time-navigation" aria-label="按时间阅读">
+      <label>聊天室 <select id="room-select" aria-label="选择聊天室"></select></label>
       <label>月份 <select id="month-select" aria-label="选择月份"></select></label>
       <label>聊天日期 <select id="day-select" aria-label="选择聊天日期"></select></label>
       <button id="latest-messages">最新消息 ↓</button>

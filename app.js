@@ -1,10 +1,26 @@
 /* Buildless, offline-readable archive. No external scripts or analytics. */
 (() => {
   'use strict';
-  const data=window.ARCHIVE, $=s=>document.querySelector(s);
+  const $=s=>document.querySelector(s);
+  const oldRoom='wAbN1ARBm8npJ5qIETukH',newRoom='jq7iRGxRfAkdr7Lhsm3JO';
+  const rooms={[oldRoom]:window.ARCHIVE,...window.SHEEP_ROOMS};
+  const requestedRoom=new URL(location.href).searchParams.get('room');
+  const roomId=rooms[requestedRoom]?requestedRoom:(location.hash?oldRoom:(rooms[newRoom]?newRoom:oldRoom));
+  const data=rooms[roomId];
   if(!data){$('#messages').textContent='记录文件加载失败，请确认 data.js 与本页面位于同一目录。';return;}
   const days=[...new Set(data.messages.map(m=>m.date))], names=['日','一','二','三','四','五','六'];
+  for(const [id,room] of Object.entries(rooms))$('#room-select').append(new Option(id===newRoom?'新房间 · '+room.messages.at(-1).date:'原房间 · '+room.messages.at(-1).date,id));
+  $('#room-select').value=roomId;
+  $('#room-select').onchange=e=>{const url=new URL(location.href);url.searchParams.set('room',e.target.value);url.hash='';location.href=url};
+  const stats=document.querySelector('.stats');
+  stats.replaceChildren();
+  for(const value of [data.messages.length.toLocaleString()+' 条消息',days.length+' 个聊天日',days[0]+' — '+days.at(-1)]){const span=document.createElement('span');span.textContent=value;stats.append(span)}
+  document.querySelector('.sidebar-bottom a[download]').href=roomId===newRoom?'新房间_中韩对照.md':'聊天记录_中韩对照.md';
+  document.querySelector('.sidebar-bottom a[target]').href='https://www.spacesheep.co.kr/askbox/'+roomId;
+  document.querySelector('.footer small').textContent='当前房间共 '+data.messages.length.toLocaleString()+' 条公开消息。时间为韩国时间（UTC+9）。译文由 AI 整理，可展开韩文核对。';
+  const positionKey=roomId===oldRoom?'spacesheep-position':'spacesheep-position-'+roomId;
   let mode='zh',size=14,query='',mediaOnly=false,selectedMonth='',selectedDay='';
+  if(roomId===newRoom&&!location.hash){selectedDay=days.at(-1);selectedMonth=selectedDay.slice(0,7)}
   const readStore=(k,f)=>{try{return localStorage.getItem(k)||f}catch{return f}};
   const save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
   mode=readStore('spacesheep-mode','zh');if(!['zh','ko','both'].includes(mode))mode='zh';
@@ -68,9 +84,9 @@
   const applySize=()=>{document.documentElement.style.setProperty('--body-size',`${size}px`);$('#smaller').disabled=size<=12;$('#larger').disabled=size>=20;save('spacesheep-size-v2',String(size))};$('#smaller').onclick=()=>{size=Math.max(12,size-1);applySize()};$('#larger').onclick=()=>{size=Math.min(20,size+1);applySize()};
   document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){e.preventDefault();$('#search').focus()}});
   $('#close-lightbox').onclick=()=>$('#lightbox').close();$('#lightbox').addEventListener('click',e=>{if(e.target===$('#lightbox'))$('#lightbox').close()});
-  const previous=readStore('spacesheep-position','');
+  const previous=readStore(positionKey,'');
   applySize();render();
   if(/^m\d+$/.test(previous)&&document.getElementById(previous)){$('#resume').hidden=false;$('#resume').href='#'+previous;}
-  let scrollTimer;window.addEventListener('scroll',()=>{clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{updateActive();const current=[...document.querySelectorAll('.message')].find(m=>m.getBoundingClientRect().bottom>145);if(current)save('spacesheep-position',current.id)},150)},{passive:true});
+  let scrollTimer;window.addEventListener('scroll',()=>{clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{updateActive();const current=[...document.querySelectorAll('.message')].find(m=>m.getBoundingClientRect().bottom>145);if(current)save(positionKey,current.id)},150)},{passive:true});
   if(location.hash){requestAnimationFrame(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView())}
 })();
