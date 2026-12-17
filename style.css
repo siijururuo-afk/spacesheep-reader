@@ -223,3 +223,34 @@ dialog#lightbox a{display:inline-block;margin-top:10px;color:var(--blue);font-si
   .chat-header{padding:12px 14px}
   .reading-meta{padding:6px 16px 2px}
 }
+
+/* ---------- KakaoTalk-style skin (?skin=kkt) ---------- */
+body.kkt{background:#bacee0}
+body.kkt .app{grid-template-columns:minmax(0,1fr)}
+body.kkt .sidebar,body.kkt .info-panel,body.kkt .toolbar,body.kkt .reading-meta,body.kkt .footer,body.kkt .back-top{display:none!important}
+body.kkt .chat-panel{margin:0;border:none;border-radius:0;background:#bacee0;max-width:520px;margin-inline:auto;width:100%;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+body.kkt .chat-header{background:#bacee0;border-bottom:1px solid rgba(0,0,0,.08);padding:12px 16px}
+body.kkt .chat-title strong{font-size:17px;font-weight:700}
+body.kkt .chat-title span{display:none}
+body.kkt .header-tools{display:none}
+body.kkt #reading{padding:10px 12px 24px}
+body.kkt .day-heading{background:rgba(0,0,0,.18);border:none;color:#fff;font-size:12px;padding:4px 12px;margin:18px auto 12px}
+body.kkt .message{justify-content:flex-start;align-items:flex-start;gap:8px;margin-top:10px}
+body.kkt .kkt-avatar{width:40px;height:40px;border-radius:14px;background:#d9dee6;color:#7a8794;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;overflow:hidden;position:relative}
+body.kkt .kkt-avatar:empty::after{content:"";width:22px;height:22px;border-radius:50%;background:#aeb9c6;box-shadow:0 14px 0 4px #aeb9c6}
+body.kkt .bubble{background:#fff;border:none;border-radius:4px 16px 16px 16px;padding:8px 12px;max-width:72%;box-shadow:0 1px 1px rgba(0,0,0,.08);position:relative}
+body.kkt .kkt-name{font-size:12.5px;color:#3d4a57;margin:0 0 4px -2px}
+body.kkt .message .stamp{order:3;font-size:11px;color:#44515e;padding-bottom:2px;align-self:flex-end}
+body.kkt .quote{background:#f2f4f6;border-radius:10px}
+body.kkt .message.owner-msg{flex-direction:row-reverse}
+body.kkt .message.owner-msg .kkt-avatar{display:none}
+body.kkt .message.owner-msg .bubble{background:#fee500;border-radius:16px 4px 16px 16px}
+body.kkt .message.owner-msg .stamp{order:0}
+body.kkt .media-grid{align-items:flex-start}
+
+.kkt-inputbar{display:none}
+body.kkt .kkt-inputbar{display:flex;align-items:center;gap:10px;background:#fff;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+body.kkt .kkt-plus{font-size:22px;color:#555}
+body.kkt .kkt-input{flex:1;color:#b5b5b5;font-size:15px}
+body.kkt .kkt-emoji{font-size:20px;color:#888}
+body.kkt .kkt-send{color:#888;font-size:18px}

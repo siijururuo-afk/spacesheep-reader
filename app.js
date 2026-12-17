@@ -32,6 +32,8 @@
 
   const positionKey = roomId === oldRoom ? 'spacesheep-position' : 'spacesheep-position-' + roomId;
   let mode = 'zh', size = 15, query = '', mediaOnly = false, selectedDay = '';
+  const skin = new URL(location.href).searchParams.get('skin') === 'kkt';
+  if (skin) document.body.classList.add('kkt');
   if (roomId === newRoom && !location.hash) selectedDay = days.at(-1);
   const readStore = (k, f) => { try { return localStorage.getItem(k) || f; } catch { return f; } };
   const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
@@ -125,12 +127,12 @@
   }
   function stampText(m) {
     const h = Number(m.time.slice(0, 2)), min = m.time.slice(3, 5);
-    const period = h < 12 ? '上午' : '下午';
+    const period = skin ? (h < 12 ? '오전' : '오후') : (h < 12 ? '上午' : '下午');
     const h12 = h % 12 === 0 ? 12 : h % 12;
     return period + ' ' + h12 + ':' + min;
   }
   function message(m, showStamp) {
-    const a = el('article', 'message');
+    const a = el('article', 'message' + (m.isOwner ? ' owner-msg' : ''));
     a.id = 'm' + m.seq;
     a.dataset.seq = m.seq;
     const stamp = el('div', 'stamp');
@@ -139,13 +141,20 @@
       t.dateTime = m.iso;
       stamp.append(t);
     }
-    const id = el('a', '', '#' + m.seq);
-    id.href = '#m' + m.seq;
-    id.title = '这条消息的永久链接';
-    stamp.append(id);
-    a.append(stamp);
+    if (!skin) {
+      const id = el('a', '', '#' + m.seq);
+      id.href = '#m' + m.seq;
+      id.title = '这条消息的永久链接';
+      stamp.append(id);
+    }
+    if (skin) {
+      const av = el('div', 'kkt-avatar', m.isOwner ? '슝' : '');
+      a.append(av);
+    }
     const bubble = el('div', 'bubble');
-    if (m.speaker && m.speaker !== '匿名访客') {
+    if (skin) {
+      if (!m.isOwner) bubble.append(el('div', 'kkt-name', m.speaker || '匿名访客'));
+    } else if (m.speaker && m.speaker !== '匿名访客') {
       bubble.append(el('div', 'speaker-tag' + (m.isOwner ? ' owner' : ''), m.speaker + (m.isOwner ? ' · 房主' : '')));
     }
     if (mode === 'ko') {
@@ -154,10 +163,11 @@
     } else {
       if (m.quote) bubble.append(quote(m.quoteZh || m.quote));
       if (m.text) bubble.append(body(m.zh || m.text));
-      if (m.text || m.quote) bubble.append(original(m));
+      if (!skin && (m.text || m.quote)) bubble.append(original(m));
     }
     media(m, bubble);
     a.append(bubble);
+    a.append(stamp);
     return a;
   }
   function matches(m) {
@@ -175,8 +185,9 @@
         date = m.date;
         section = el('section', 'day-section');
         section.dataset.day = date;
-        const head = el('div', 'day-heading',
-          date.replaceAll('-', '.') + ' 星期' + names[new Date(date + 'T12:00:00').getDay()]);
+        const head = el('div', 'day-heading', skin
+          ? date.slice(0,4) + '년 ' + Number(date.slice(5,7)) + '월 ' + Number(date.slice(8)) + '일 ' + '일월화수목금토'[new Date(date + 'T12:00:00').getDay()] + '요일'
+          : date.replaceAll('-', '.') + ' 星期' + names[new Date(date + 'T12:00:00').getDay()]);
         head.id = 'day-' + date;
         section.append(head);
         frag.append(section);
@@ -272,6 +283,12 @@
       $('#search').focus();
     }
   });
+  const skinBtn = $('#skin-toggle');
+  if (skinBtn) skinBtn.onclick = () => {
+    const url = new URL(location.href);
+    if (skin) url.searchParams.delete('skin'); else url.searchParams.set('skin', 'kkt');
+    location.href = url;
+  };
   $('#close-lightbox').onclick = () => $('#lightbox').close();
   $('#lightbox').addEventListener('click', e => { if (e.target === $('#lightbox')) $('#lightbox').close(); });
 
