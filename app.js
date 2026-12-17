@@ -131,7 +131,7 @@
     const h12 = h % 12 === 0 ? 12 : h % 12;
     return period + ' ' + h12 + ':' + min;
   }
-  function message(m, showStamp) {
+  function message(m, showStamp, grouped) {
     const a = el('article', 'message' + (m.isOwner ? ' owner-msg' : ''));
     a.id = 'm' + m.seq;
     a.dataset.seq = m.seq;
@@ -148,12 +148,12 @@
       stamp.append(id);
     }
     if (skin) {
-      const av = el('div', 'kkt-avatar', m.isOwner ? '슝' : '');
+      const av = el('div', 'kkt-avatar' + (grouped ? ' kkt-avatar-hidden' : ''), m.isOwner ? '슝' : '');
       a.append(av);
     }
     const bubble = el('div', 'bubble');
     if (skin) {
-      if (!m.isOwner) bubble.append(el('div', 'kkt-name', m.speaker || '匿名访客'));
+      // name goes outside/above the bubble, added to the column below
     } else if (m.speaker && m.speaker !== '匿名访客') {
       bubble.append(el('div', 'speaker-tag' + (m.isOwner ? ' owner' : ''), m.speaker + (m.isOwner ? ' · 房主' : '')));
     }
@@ -166,7 +166,14 @@
       if (!skin && (m.text || m.quote)) bubble.append(original(m));
     }
     media(m, bubble);
-    a.append(bubble);
+    if (skin && !m.isOwner) {
+      const col = el('div', 'msg-col');
+      if (!grouped) col.append(el('div', 'kkt-name', m.speaker || '匿名访客'));
+      col.append(bubble);
+      a.append(col);
+    } else {
+      a.append(bubble);
+    }
     a.append(stamp);
     return a;
   }
@@ -193,8 +200,10 @@
         frag.append(section);
       }
       const next = filtered[idx + 1];
-      const showStamp = !next || next.date !== m.date || next.time.slice(0, 5) !== m.time.slice(0, 5);
-      section.append(message(m, showStamp));
+      const prev = filtered[idx - 1];
+      const showStamp = !next || next.date !== m.date || next.time.slice(0, 5) !== m.time.slice(0, 5) || next.speaker !== m.speaker;
+      const grouped = !!(prev && prev.date === m.date && prev.speaker === m.speaker && prev.isOwner === m.isOwner);
+      section.append(message(m, showStamp, grouped));
     });
     root.replaceChildren(frag);
     $('#empty').hidden = !!filtered.length;

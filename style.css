@@ -254,3 +254,12 @@ body.kkt .kkt-plus{font-size:22px;color:#555}
 body.kkt .kkt-input{flex:1;color:#b5b5b5;font-size:15px}
 body.kkt .kkt-emoji{font-size:20px;color:#888}
 body.kkt .kkt-send{color:#888;font-size:18px}
+
+body.kkt .msg-col{display:flex;flex-direction:column;align-items:flex-start;max-width:72%;min-width:0}
+body.kkt .msg-col .bubble{max-width:100%}
+body.kkt .kkt-name{font-size:13px;color:#26323d;margin:1px 0 5px 2px;line-height:1.2}
+body.kkt .bubble{border-radius:3px 15px 15px 15px;padding:9px 12px}
+body.kkt .message.owner-msg .bubble{border-radius:15px 3px 15px 15px}
+
+body.kkt .kkt-avatar-hidden{visibility:hidden}
+body.kkt .message{margin-top:6px}
