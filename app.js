@@ -34,7 +34,7 @@
   let mode = 'zh', size = 15, query = '', mediaOnly = false, selectedDay = '';
   const skin = new URL(location.href).searchParams.get('skin') === 'kkt';
   if (skin) document.body.classList.add('kkt');
-  if (roomId === newRoom && !location.hash) selectedDay = days.at(-1);
+  if (roomId === newRoom && !location.hash && !skin) selectedDay = days.at(-1);
   const readStore = (k, f) => { try { return localStorage.getItem(k) || f; } catch { return f; } };
   const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
   mode = readStore('spacesheep-mode', 'zh');
