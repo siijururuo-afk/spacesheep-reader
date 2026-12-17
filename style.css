@@ -263,3 +263,20 @@ body.kkt .message.owner-msg .bubble{border-radius:15px 3px 15px 15px}
 
 body.kkt .kkt-avatar-hidden{visibility:hidden}
 body.kkt .message{margin-top:6px}
+
+.kkt-topbar{display:none}
+body.kkt .chat-header{display:none}
+body.kkt .kkt-topbar{display:flex;align-items:center;gap:10px;background:#bacee0;padding:12px 14px;border-bottom:1px solid rgba(0,0,0,.08)}
+body.kkt .kkt-back{font-size:28px;line-height:1;color:#222}
+body.kkt .kkt-room{font-size:17px;font-weight:700;color:#111}
+body.kkt .kkt-room small{font-size:13px;color:#6b7a88;font-weight:400;margin-left:2px}
+body.kkt .kkt-top-icons{margin-left:auto;font-size:19px;color:#222;letter-spacing:2px}
+body.kkt .kkt-unread{display:block;color:#f5c400;font-weight:700;font-size:11px;text-align:right}
+body.kkt .quote{background:transparent;border-radius:0;margin:0 0 7px;padding:0 0 7px;border-bottom:1px solid #e6e6e6}
+body.kkt .kkt-reply-label{font-size:12px;font-weight:700;color:#333;margin-bottom:2px}
+body.kkt .kkt-reply-text{font-size:13px;color:#888;white-space:pre-wrap;word-break:break-word}
+body.kkt .message.owner-msg .quote{border-bottom-color:rgba(0,0,0,.12)}
+body.kkt .image-button{border-radius:15px;max-width:260px}
+body.kkt .link-card{background:#f7f7f7;border:1px solid #eee}
+body.kkt .kkt-input{border:1px solid #e3e3e3;border-radius:999px;padding:7px 14px;background:#fff}
+body.kkt .kkt-inputbar{background:#fff;border-top:1px solid #eee}

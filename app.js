@@ -64,7 +64,14 @@
     }
     n.append(document.createTextNode((s || '').slice(pos)));
   }
-  function quote(s) { const q = el('blockquote', 'quote'); text(q, s); return q; }
+  function quote(s) {
+    const q = el('blockquote', 'quote');
+    if (skin) {
+      q.append(el('div', 'kkt-reply-label', '메시지에 답장'));
+      const t = el('div', 'kkt-reply-text'); text(t, s); q.append(t);
+    } else text(q, s);
+    return q;
+  }
   function body(s) { const b = el('p', 'body'); text(b, s); return b; }
   function original(m) {
     const d = el('details', 'original');
@@ -136,6 +143,7 @@
     a.id = 'm' + m.seq;
     a.dataset.seq = m.seq;
     const stamp = el('div', 'stamp');
+    if (skin && m.isOwner) stamp.append(el('span', 'kkt-unread', '1'));
     if (showStamp) {
       const t = el('time', '', stampText(m));
       t.dateTime = m.iso;
