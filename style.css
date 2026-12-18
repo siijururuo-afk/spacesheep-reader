@@ -280,3 +280,5 @@ body.kkt .image-button{border-radius:15px;max-width:260px}
 body.kkt .link-card{background:#f7f7f7;border:1px solid #eee}
 body.kkt .kkt-input{border:1px solid #e3e3e3;border-radius:999px;padding:7px 14px;background:#fff}
 body.kkt .kkt-inputbar{background:#fff;border-top:1px solid #eee}
+
+body.kkt.kkt-nav .sidebar{display:block!important;position:fixed;inset:0 auto 0 0;width:78%;max-width:320px;z-index:50;background:#fff;overflow:auto;padding:16px;box-shadow:2px 0 16px rgba(0,0,0,.2)}

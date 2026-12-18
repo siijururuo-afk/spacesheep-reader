@@ -10,7 +10,7 @@
   if (!data) { $('#messages').textContent = '记录文件加载失败，请确认 data.js 与本页面位于同一目录。'; return; }
   const days = [...new Set(data.messages.map(m => m.date))];
   const names = ['日', '一', '二', '三', '四', '五', '六'];
-  const roomLabel = id => (id === newRoom ? '新房间 · ' : '原房间 · ') + rooms[id].messages.at(-1).date;
+  const roomLabel = id => (rooms[id].title || id) + ' · ' + rooms[id].messages.at(-1).date;
   for (const sel of [$('#room-select'), $('#room-select-mobile')]) {
     if (!sel) continue;
     for (const id of Object.keys(rooms)) sel.append(new Option(roomLabel(id), id));
@@ -300,6 +300,7 @@
       $('#search').focus();
     }
   });
+  const kktMenu=document.querySelector('.kkt-top-icons'); if(kktMenu){kktMenu.style.cursor='pointer';kktMenu.title='房间/日期';kktMenu.onclick=()=>document.body.classList.toggle('kkt-nav');}
   const skinBtn = $('#skin-toggle');
   if (skinBtn) skinBtn.onclick = () => {
     const url = new URL(location.href);
